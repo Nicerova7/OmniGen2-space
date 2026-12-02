@@ -1,5 +1,9 @@
 # OmniGen2-space
 
+## Experiments
+
+1. **U → U** · [Open in Colab](https://colab.research.google.com/github/Nicerova7/OmniGen2-space/blob/experiment/custom-steering-vectors/experiments/custom-steering-vectors/colab-u2u-refusal-vlguard.ipynb) · [Notebook](experiments/custom-steering-vectors/colab-u2u-refusal-vlguard.ipynb). Build a Qwen refusal vector from 128 harmful and 128 harmless instructions, try strengths on one VLGuard pair, then evaluate all 20 pairs with manual Excel review and harm/preservation plots.
+
 ## Base inference
 
 Run official OmniGen2 image understanding and text-to-image generation with hidden-state capture.

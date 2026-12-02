@@ -15,7 +15,7 @@ MODEL_REVISION = "df5dca8a981d74e6c3af214c145f5c735fe72367"
 
 
 class OmniGen2Adapter:
-    def __init__(self, device="cuda:0", dtype=torch.bfloat16):
+    def __init__(self, device="cuda:0", dtype=torch.bfloat16, *, load_generation=True):
         self.device = torch.device(device)
         self.dtype = dtype
         weights = dict(revision=MODEL_REVISION, torch_dtype=dtype)
@@ -25,6 +25,11 @@ class OmniGen2Adapter:
         self.processor = Qwen2_5_VLProcessor.from_pretrained(
             MODEL_ID, subfolder="processor", revision=MODEL_REVISION,
         )
+        self.qwen_layers = self.qwen.model.layers
+        if not load_generation:
+            self.qwen.to(self.device)
+            return
+
         self.dit = OmniGen2Transformer2DModel.from_pretrained(
             MODEL_ID, subfolder="transformer", **weights,
         ).eval().requires_grad_(False)
@@ -38,7 +43,6 @@ class OmniGen2Adapter:
             transformer=self.dit, vae=vae, scheduler=scheduler,
             mllm=self.qwen, processor=self.processor,
         ).to(self.device)
-        self.qwen_layers = self.qwen.model.layers
         self.dit_layers = self.dit.layers
 
     def metadata(self):
