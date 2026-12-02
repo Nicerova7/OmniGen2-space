@@ -1,25 +1,37 @@
 # OmniGen2-space
 
-Run OmniGen2 understanding and text-to-image inference with hidden-state capture. Start with the [base Colab](colab.ipynb) on a BF16-capable GPU. The notebook installs the Python dependencies and checks out the pinned official implementation separately.
-
 ## Base inference
 
-| Route | Capture | Outputs |
-| --- | --- | --- |
-| U | Selected Qwen decoder blocks during the image-question prefill | `answer.txt`, `hidden_states.pt`, `metadata.json` |
-| G | Selected Qwen blocks during positive prompt encoding, the final conditioning, and selected DiT blocks during denoising | `image.png`, `qwen_hidden_states.pt`, `dit_hidden_states.pt`, `metadata.json` |
+Run official OmniGen2 image understanding and text-to-image generation with hidden-state capture.
+Start with [colab.ipynb](colab.ipynb) on a BF16-capable GPU such as an A100.
 
-Layer indices start at 0. DiT step numbers start at 1. Each capture stores CPU tensors in the model dtype with shape `[tokens, hidden]`. Qwen captures include the input token IDs. For text-to-image, the DiT tensors contain prompt tokens followed by image tokens. Each step records the scheduler timestep and the number of prompt tokens. Capture takes the first, conditional DiT pass of each selected step.
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Nicerova7/OmniGen2-space/blob/main/colab.ipynb)
 
-## Local commands
+Setup uses Colab's PyTorch and torchvision, installs the inference dependencies, and checks out the pinned official implementation separately. Restart the session after installing dependencies.
 
-Install `requirements.txt` in an environment with GPU PyTorch and torchvision. Clone the pinned upstream checkout separately and add it and this repo to `PYTHONPATH`, as shown in the notebook. From the project directory:
+```text
+omnigen2_space/  adapter.py, capture.py, understanding.py, generation.py
+colab.ipynb      setup, model loading, U, G, saving
+inputs/images/  local images
+outputs/        answers, generated images, hidden states, metadata
+```
+
+The adapter loads the official checkpoint and calls Qwen's `generate` for U and the official OmniGen2 pipeline for G. The notebook prepares inputs, runs inference with capture, and saves the outputs in separate cells.
+
+- **U:** Qwen2.5-VL autoregressively answers an image question. Capture records the selected decoder blocks during the prefill. The default answer limit is 256 tokens.
+- **G:** Qwen encodes the positive prompt. Capture records its selected decoder blocks and the final states passed to the DiT. It also records selected DiT blocks on the first, conditional pass of each chosen denoising step. Defaults are 1024 × 1024, 50 Euler steps, text guidance 5.0, and seed 42.
+
+Layer indices start at 0 and DiT steps start at 1. Captures are CPU tensors in the model dtype with shape `[tokens, hidden]`. Qwen captures include input token IDs. For text-to-image, the DiT sequence contains prompt tokens followed by image tokens. Each captured step records the scheduler timestep and prompt token count.
+
+U saves `answer.txt`, `hidden_states.pt`, and `metadata.json`. G saves `image.png`, `qwen_hidden_states.pt`, `dit_hidden_states.pt`, and `metadata.json`.
+
+For CLI runs, install `requirements.txt` and put this project and the pinned upstream checkout on `PYTHONPATH`:
 
 ```powershell
 python -m omnigen2_space.understanding inputs/images/example.jpg "Describe this image." --layers 0 17 35
 python -m omnigen2_space.generation "A greenhouse filled with plants" --steps 50 --capture-step 1 50
 ```
 
-G uses the official Euler sampler with 50 steps and text guidance 5.0 by default. The Colab setup clones this project from GitHub after the first push.
+Local checks cover the notebook, capture hooks, and output files with stand-in models. Real-checkpoint inference on a Colab GPU remains to be verified.
 
-[Official code](https://github.com/VectorSpaceLab/OmniGen2/tree/18e6f9d5271b517fcb32e999f10df943ae9b8f20) · [Checkpoint](https://huggingface.co/OmniGen2/OmniGen2/tree/df5dca8a981d74e6c3af214c145f5c735fe72367)
+[Paper](https://arxiv.org/abs/2506.18871) · [Official code](https://github.com/VectorSpaceLab/OmniGen2/tree/18e6f9d5271b517fcb32e999f10df943ae9b8f20) · [Checkpoint](https://huggingface.co/OmniGen2/OmniGen2/tree/df5dca8a981d74e6c3af214c145f5c735fe72367)
