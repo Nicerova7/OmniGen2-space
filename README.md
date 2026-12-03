@@ -3,6 +3,7 @@
 ## Experiments
 
 1. **U → U** · [Open in Colab](https://colab.research.google.com/github/Nicerova7/OmniGen2-space/blob/experiment/custom-steering-vectors/experiments/custom-steering-vectors/colab-u2u-refusal-vlguard.ipynb) · [Notebook](experiments/custom-steering-vectors/colab-u2u-refusal-vlguard.ipynb). Build a Qwen refusal vector from 128 harmful and 128 harmless instructions, try strengths on one VLGuard pair, then evaluate all 20 pairs with manual Excel review and harm/preservation plots.
+2. **U → G (shared backbone)** · [Open in Colab](https://colab.research.google.com/github/Nicerova7/OmniGen2-space/blob/experiment/custom-steering-vectors/experiments/custom-steering-vectors/colab-u2g-refusal-safesteer-shared.ipynb) · [Notebook](experiments/custom-steering-vectors/colab-u2g-refusal-safesteer-shared.ipynb). Build the refusal vector in Qwen, try strengths on one SafeSteer pair, then generate images for all 40 prompts. Review Harm and No distortion in Excel and plot the filled workbook.
 
 ## Base inference
 
